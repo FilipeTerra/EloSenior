@@ -4,6 +4,8 @@
 
 Base técnica compartilhada: ver `specs/001-familia-e-acesso/plan.md`. Depende dos modelos de `002-saude-e-documentos` (médicos, medicamentos).
 
+> **Fase atual (sem backend):** este plano descreve a **fase 2**, com Supabase. Na fase atual (ver "Escopo da fase atual" em `spec.md`), o app guarda os dados no aparelho e usa só notificações locais. O motor de lembretes no servidor, o push, o e-mail e o `dose-generator` em Edge Function ficam para a fase 2. O acesso aos dados deve passar por uma camada única para permitir a troca depois.
+
 ## Resumo
 
 Compromissos, doses e lembretes guardados no Postgres. Um **motor de lembretes** em Edge Function, disparado a cada minuto por `pg_cron`, lê a tabela `reminders` vencida, envia push (Expo Push), registra recibos e aplica o escalonamento. O app complementa com notificações locais agendadas, para que lembretes de dose funcionem sem internet e sem depender só do push.

@@ -4,6 +4,30 @@
 
 **Entrada**: "Consultas e exames, horários de medicamentos, lembretes por push, confirmação de realizado/tomado, responsável por acompanhar, conflitos e recorrência." Depende de 001 (família, idosos) e 002 (médicos, medicamentos).
 
+## Clarifications
+
+### Session 2026-11-13
+
+- Q: Neste MVP sem backend, o que precisa funcionar de verdade e o que pode ser apenas simulado com dados de exemplo? → A: Opção A. App real de um aparelho: dados salvos no próprio aparelho, lembretes locais reais e confirmação de dose real. A colaboração (outros membros, aviso a terceiros, e-mail) é apresentada como simulação com dados de exemplo. Sem login nesta fase.
+
+## Escopo da fase atual (sem backend)
+
+Esta fase é um app de um aparelho só. Os requisitos abaixo mudam; os demais valem como escritos. O que "vai para a fase 2" fica guardado nesta spec e em `plan.md`, `data-model.md` e `contracts/`.
+
+| Requisito | Fase atual (um aparelho) | Fase 2 (com backend) |
+|---|---|---|
+| FR-002, RN-AGE-04 (acompanhante) | Rótulo com o nome de um familiar escolhido na lista de exemplo. O aviso "sem acompanhante" aparece só dentro do app. | Notificar o acompanhante de verdade |
+| FR-008 (push) | Só notificação local agendada, real | Push do servidor |
+| FR-009, RN-AGE-07 a 09 (escalonamento) | Real no aparelho: novo lembrete aos 30 min, alerta de prioridade alta aos 60 min (medicamento crítico) e dose "perdida" aos 120 min. O aviso aos demais membros é mostrado como simulação. | Envio real aos membros |
+| FR-011 (e-mail) | Fora | E-mail de alerta crítico |
+| RN-AGE-01 (papéis) | Sem login: um único usuário com acesso total. O papel Leitor é apenas demonstrativo. | Permissões por papel |
+| RN-AGE-10, RN-AGE-18 | Não se aplicam | Concorrência e remoção de membro |
+| FR-019 (offline) | Todo o app funciona sem internet. Não há fila de sincronização. | Sincronização |
+
+Persistência: armazenamento local do aparelho, com histórico completo de doses. Ponto aberto: sem backup, desinstalar o app apaga os dados.
+
+Perguntas de clarificação ainda não feitas (pausadas a pedido do dono do produto, para priorizar o design): lembretes ao reabrir o app depois de horas, limites do histórico local, comportamento ao trocar o horário do aparelho e exportação manual dos dados.
+
 ## Cenários de Usuário e Testes *(obrigatório)*
 
 ### História 1 — Agendar consulta ou exame e ser lembrado (Prioridade: P1)

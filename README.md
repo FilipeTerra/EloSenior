@@ -11,6 +11,7 @@ Este repositório contém, por enquanto, a **estrutura de especificações do MV
 3. [`.specify/memory/constitution.md`](.specify/memory/constitution.md): princípios não negociáveis (LGPD, simplicidade, acessibilidade, confiabilidade dos lembretes).
 4. [`docs/produto/regras-transversais.md`](docs/produto/regras-transversais.md): papéis e permissões, limites, retenção, offline.
 5. [`docs/produto/mapa-de-features.md`](docs/produto/mapa-de-features.md): dependências e rastreabilidade com os canvases.
+6. [`docs/produto/escopo-fase-1.md`](docs/produto/escopo-fase-1.md): decisão de começar sem backend e sem login.
 
 ## Features do MVP
 
