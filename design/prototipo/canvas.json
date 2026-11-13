@@ -2,9 +2,10 @@
   "v": 3,
   "createdOnFiles": { "v": 1, "at": "2026-11-13T14:00:00Z" },
   "title": "EloSenior MVP",
-  "launch": { "view": "canvas" },
+  "launch": { "view": "focused", "file": "App.dc.html" },
   "pages": [],
   "boards": {
+    "App.dc.html": { "x": -520, "y": 0, "w": 390, "h": 844, "title": "App funcional", "is_interactive": true, "radius": 28 },
     "Main.dc.html": { "x": 0, "y": 0, "w": 390, "h": 844, "title": "Hoje", "is_interactive": true, "radius": 28 },
     "Agenda.dc.html": { "x": 470, "y": 0, "w": 390, "h": 844, "title": "Agenda", "is_interactive": true, "radius": 28 },
     "Saude.dc.html": { "x": 940, "y": 0, "w": 390, "h": 844, "title": "Saúde do idoso", "is_interactive": true, "radius": 28 },
@@ -17,6 +18,7 @@
     "Notificacao.dc.html": { "x": 1880, "y": 1250, "w": 390, "h": 844, "title": "Lembrete de dose", "radius": 28 }
   },
   "order": [
+    "App.dc.html",
     "Main.dc.html",
     "Agenda.dc.html",
     "Saude.dc.html",

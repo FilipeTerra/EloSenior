@@ -2,6 +2,14 @@
 
 Protótipo navegável em 10 telas de celular (390×844), derivado das specs em `specs/`. Os arquivos em `prototipo/` são o código-fonte do canvas (formato `.dc.html` + `canvas.json`), publicado como artefato no Claude. Para editar, abra o artefato; estes arquivos servem de versionamento.
 
+## App funcional (`App.dc.html`)
+
+É o protótipo principal e abre primeiro. Todas as telas compartilham o mesmo estado e ele fica salvo no aparelho (como será na fase 1, sem backend e sem login). Fluxo já funcionando: boas-vindas, cadastro do idoso (com autorização), cadastro de remédio com horários, doses do dia em Hoje, confirmar, pular e registrar com atraso, lista de remédios, e a aba Família com a atividade real e a demonstração da família.
+
+A "Hora simulada" é um ajuste do painel Tweaks, para ver as doses atrasarem e os avisos de escalonamento (30, 60 e 120 min) aparecerem. O aviso aos outros familiares é sempre simulação. Para recomeçar, use "Recomeçar a demonstração" na aba Família.
+
+As 10 telas abaixo continuam como galeria de referência, cada uma com estado isolado.
+
 ## Telas e specs de origem
 
 | Tela | Arquivo | Spec |
