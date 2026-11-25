@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EloSenior · demonstração para a banca</title>
+<style>
+:root{
+  --bg:#FAF9F7; --surface:#FFFFFF; --line:#E7E5E0; --ink:#1C1917; --ink2:#57534E;
+  --accent:#0F766E; --accent-soft:#E6F2F0;
+  --ok:#15803D; --ok-bg:#F0FDF4; --ok-line:#BBF7D0;
+  --warn:#B45309; --warn-bg:#FFFBEB; --warn-line:#FDE68A;
+  --bad:#B91C1C; --bad-bg:#FEF2F2; --bad-line:#FECACA;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --sans:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--sans);background:#EFEDE8;color:var(--ink);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* ---------- apresentação ---------- */
+.stage{display:grid;grid-template-columns:minmax(320px,400px) 1fr;height:100vh}
+.side{padding:24px 32px;display:flex;flex-direction:column;gap:16px;overflow-y:auto;border-right:1px solid #DDDAD3;background:var(--bg)}
+.side h1{margin:0;font-size:22px;font-weight:600;letter-spacing:-.01em}
+.side .sub{margin:4px 0 0;color:var(--ink2);font-size:15px;line-height:1.45}
+.steps{display:flex;gap:8px;flex-wrap:wrap}
+.steps button{border:1px solid var(--line);background:var(--surface);border-radius:8px;min-height:44px;padding:0 14px;font-size:15px;font-weight:600}
+.steps button[aria-current=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.block h2{margin:0 0 6px;font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2)}
+.block p{margin:0;font-size:16px;line-height:1.5;max-width:56ch}
+.block.quote p{border-left:3px solid var(--accent);padding-left:12px}
+.nav{margin-top:auto;display:flex;gap:8px;align-items:center}
+.nav button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-size:15px;font-weight:600}
+.nav .grow{flex:1}
+.nav .toggle{background:transparent}
+.hint{font-size:14px;color:var(--ink2)}
+.view{display:flex;align-items:center;justify-content:center;overflow:hidden;padding:24px}
+.fit{transform-origin:center center;flex:none}
+.gallery{display:none;flex-wrap:wrap;gap:28px;justify-content:center;overflow-y:auto;height:100%;align-content:flex-start;padding:8px}
+body.all .gallery{display:flex}
+body.all .fit{display:none}
+body.all .view{align-items:flex-start}
+.gcell{width:calc(390px*.7 + 20px*.7);height:calc(844px*.7 + 20px*.7);flex:none}
+.gcell .phone{transform:scale(.7);transform-origin:top left}
+
+/* ---------- celular ---------- */
+.phone{width:410px;height:864px;padding:10px;border-radius:44px;background:#292524}
+.screen{width:390px;height:844px;border-radius:34px;background:var(--bg);overflow:hidden;display:flex;flex-direction:column;position:relative}
+.top{padding:18px 20px 10px;display:flex;align-items:center;gap:12px}
+.who{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 10px 0 4px;border:1px solid var(--line);background:var(--surface);border-radius:999px;font-size:16px;font-weight:600}
+.av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:700;flex:none}
+.av.s{width:28px;height:28px;font-size:14px}.av.m{width:36px;height:36px;font-size:15px}
+.av.n{background:#EDEAE4;color:var(--ink2)}
+.top .sp{flex:1}
+.ibtn{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--surface);display:flex;align-items:center;justify-content:center;position:relative}
+.ibtn i{position:absolute;top:9px;right:10px;width:9px;height:9px;border-radius:50%;background:var(--bad);border:2px solid #fff}
+.fresh{padding:0 20px 8px;font-size:14px;color:var(--ink2);display:flex;align-items:center;gap:6px}
+.fresh b{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+.body{flex:1;min-height:0;overflow-y:auto;padding:4px 20px 16px}
+h3.t{margin:6px 0 2px;font-size:22px;font-weight:650;letter-spacing:-.015em;line-height:1.2}
+.lead{margin:0 0 6px;color:var(--ink2);font-size:15px;line-height:1.4}
+.sec{margin:18px 0 6px;font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2)}
+.box{border:1px solid var(--line);background:var(--surface);border-radius:10px}
+.box.warn{border-color:var(--warn-line);background:var(--warn-bg)}
+.box.bad{border-color:var(--bad-line);background:var(--bad-bg)}
+.pad{padding:14px}
+.list{border:1px solid var(--line);background:var(--surface);border-radius:10px}
+.row{display:flex;gap:12px;padding:12px 14px;align-items:flex-start}
+.row+.row{border-top:1px solid var(--line)}
+.row .tm{width:46px;flex:none;font-size:15px;color:var(--ink);padding-top:1px}
+.row .mid{flex:1;min-width:0}
+.row .ttl{font-size:16px;line-height:1.35;font-weight:600}
+.row .sm{font-size:14px;color:var(--ink2);line-height:1.4;margin-top:2px}
+.ic{flex:none;width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.bd{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid;white-space:nowrap}
+.bd::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.bd.ok{color:var(--ok);background:var(--ok-bg);border-color:var(--ok-line)}
+.bd.warn{color:var(--warn);background:var(--warn-bg);border-color:var(--warn-line)}
+.bd.bad{color:var(--bad);background:var(--bad-bg);border-color:var(--bad-line)}
+.bd.mute{color:var(--ink2);background:#F5F4F1;border-color:var(--line)}
+.btn{width:100%;min-height:52px;border:0;border-radius:8px;background:var(--accent);color:#fff;font-size:17px;font-weight:650;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn:active{background:#0B5F58}
+.btn.done{background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok-line);cursor:default}
+.lnk{background:none;border:0;padding:0;min-height:44px;color:var(--accent);font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:6px}
+.cta{padding:10px 20px 12px;background:var(--bg);border-top:1px solid var(--line)}
+.tabs{display:flex;border-top:1px solid var(--line);background:var(--surface);padding:6px 8px 10px}
+.tab{flex:1;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:14px;font-weight:600;color:var(--ink2);background:none;border:0}
+.tab[aria-current=page]{color:var(--accent)}
+.tab[aria-current=page] .ic{stroke-width:2.3}
+.chip{min-height:44px;padding:0 11px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-size:15px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.btn[disabled]{background:#D6D3CD;color:#57534E;cursor:not-allowed}
+.strike{text-decoration:line-through;color:var(--ink2)}
+.dose{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.note{font-size:14px;color:var(--ink2);line-height:1.45;margin:10px 2px 0}
+.fade{animation:in .22s ease-out}
+@keyframes in{from{opacity:.0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.fade{animation:none}}
+@media (max-width:900px){.stage{grid-template-columns:1fr;height:auto}.side{border-right:0}.view{min-height:900px}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <aside class="side">
+    <div>
+      <h1>EloSenior</h1>
+      <p class="sub">Terça-feira, 17/11/2026. Um dia de cuidado com Dona Lúcia, visto por quem cuida dela.</p>
+    </div>
+    <div class="steps" id="steps" role="tablist" aria-label="Telas da demonstração"></div>
+    <div class="block quote"><h2>O que a família contou</h2><p id="s-inc"></p></div>
+    <div class="block"><h2>O que o app faz</h2><p id="s-do"></p></div>
+    <div class="block"><h2>Por que está desenhado assim</h2><p id="s-why"></p></div>
+    <div class="nav">
+      <button id="prev" aria-label="Tela anterior">Anterior</button>
+      <button id="next" aria-label="Próxima tela">Próxima</button>
+      <span class="grow"></span>
+      <button id="mode" class="toggle">Ver todas</button>
+    </div>
+    <div class="hint">Setas do teclado trocam de tela. Os botões dentro do celular funcionam.</div>
+  </aside>
+  <main class="view">
+    <div class="fit" id="fit"></div>
+    <div class="gallery" id="gal"></div>
+  </main>
+</div>
+
+<script>
+const IC = {
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  heart:'<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/><path d="M7 12h3l1.5-2.5 2 4 1.5-1.5H17"/>',
+  users:'<circle cx="9" cy="9" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9.5" r="2.4"/><path d="M17.5 14c2.4.2 3.9 1.9 3.9 4.2"/>',
+  bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/>',
+  down:'<path d="m6 9 6 6 6-6"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  pill:'<rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-35 12 12)"/><path d="m9.2 9.2 5.6 5.6" transform="rotate(0 12 12)"/>',
+  check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  alert:'<path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.5v.1"/>',
+  pulse:'<path d="M3 12h4l2.5-6 4 12 2.5-6H21"/>',
+  file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+  share:'<path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',
+  lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  eye:'<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  pin:'<path d="M12 21s-6.5-5.7-6.5-11a6.5 6.5 0 0 1 13 0c0 5.3-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+  fork:'<path d="M7 3v8a2 2 0 0 0 2 2v8M5 3v6M9 3v6M17 21V3c-2 1.5-3 4-3 7v3h3"/>',
+  drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+  swap:'<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
+  phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>'
+};
+const ic = (n,s=22)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+const bd = (k,t)=>`<span class="bd ${k}">${t}</span>`;
+const st = {confirmed:false, prep:false, seen:false, shared:false, times:['08:00','20:00'], doc:'Dra. Helena', saved:false, filt:'Todos'};
+
+function frame(tab, inner, cta=''){
+  const tabs=[['sun','Hoje'],['cal','Agenda'],['heart','Saúde'],['users','Família']];
+  return `<div class="phone"><div class="screen">
+    <div class="top">
+      <button class="who" aria-label="Trocar de pessoa cuidada"><span class="av s">L</span>Dona Lúcia ${ic('down',18)}</button>
+      <span class="sp"></span>
+      <button class="ibtn" aria-label="Notificações">${ic('bell')}<i></i></button>
+    </div>
+    <div class="fresh"><b></b>Atualizado há 2 min</div>
+    <div class="body fade">${inner}</div>
+    ${cta?`<div class="cta">${cta}</div>`:''}
+    <nav class="tabs" aria-label="Navegação principal">${tabs.map(([i,l])=>`<button class="tab" ${l===tab?'aria-current="page"':''}>${ic(i,24)}${l}</button>`).join('')}</nav>
+  </div></div>`;
+}
+
+/* 1. Hoje */
+function hoje(){
+  const late = !st.confirmed;
+  const attention = late ? `
+    <div class="box warn pad">
+      <div style="display:flex;gap:12px;align-items:flex-start">
+        <span style="color:var(--warn)">${ic('clock')}</span>
+        <div>
+          <div style="font-size:17px;font-weight:650;line-height:1.3">Dona Lúcia ainda não confirmou a Metformina das <span class="mono">14:00</span></div>
+          <div class="sm" style="font-size:14px;color:var(--ink2);margin-top:3px">Passou 32 min. Ninguém da família confirmou.</div>
+        </div>
+      </div>
+      <button class="btn" data-act="confirm" style="margin-top:12px">Confirmar medicação</button>
+    </div>` : `
+    <div class="box pad" style="border-color:var(--ok-line);background:var(--ok-bg)">
+      <div style="display:flex;gap:12px;align-items:flex-start;color:var(--ok)">
+        ${ic('check')}
+        <div style="color:var(--ink)">
+          <div style="font-size:17px;font-weight:650;line-height:1.3">Metformina das <span class="mono">14:00</span> confirmada por você, às <span class="mono">14:33</span></div>
+          <div style="font-size:14px;color:var(--ink2);margin-top:3px">Marcelo e Carolina foram avisados.</div>
+        </div>
+      </div>
+    </div>`;
+  return `
+    <h3 class="t">O que precisa de você agora</h3>
+    <p class="lead">Terça, 17/11 · <span class="mono">14:32</span></p>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px">
+      ${attention}
+      <div class="box pad" style="display:flex;gap:12px;align-items:center">
+        <span style="color:var(--warn)">${ic('pulse')}</span>
+        <div style="flex:1"><div style="font-size:16px;font-weight:600;line-height:1.3">Pressão fora do usual: <span class="mono">15/9</span></div>
+        <div style="font-size:14px;color:var(--ink2)">Às <span class="mono">09:10</span>. A média da semana é <span class="mono">13/8</span>.</div></div>
+      </div>
+    </div>
+    <div class="sec">Hoje</div>
+    <div class="list">
+      <div class="row"><span class="tm mono">08:04</span><div class="mid"><div class="ttl">Losartana <span class="dose">50 mg</span></div><div class="sm">Confirmado por Renata</div></div>${bd('ok','Tomado')}</div>
+      <div class="row"><span class="tm mono">11:30</span><div class="mid"><div class="ttl">Consulta com Dra. Helena Prado</div><div class="sm">Cardiologia · dose de Losartana mudou</div></div>${bd('ok','Feita')}</div>
+      <div class="row"><span class="tm mono">14:00</span><div class="mid"><div class="ttl">Metformina <span class="dose">850 mg</span></div><div class="sm">${late?'Sem confirmação':'Confirmado por você'}</div></div>${late?bd('bad','Atrasado'):bd('ok','Tomado')}</div>
+      <div class="row"><span class="tm mono">20:00</span><div class="mid"><div class="ttl">Losartana <span class="dose">25 mg</span></div><div class="sm">Dose nova, a partir de hoje</div></div>${bd('mute','Pendente')}</div>
+    </div>
+    <div class="sec">Amanhã e depois</div>
+    <div class="list">
+      <div class="row"><span class="tm mono">07:30</span><div class="mid"><div class="ttl">Exame de sangue</div><div class="sm">Jejum de 8 horas. Última refeição hoje até <span class="mono">23:30</span></div></div></div>
+      <div class="row"><span class="tm mono">Sex</span><div class="mid"><div class="ttl">Fisioterapia remarcada</div><div class="sm">Era quinta, agora sexta <span class="mono">10:00</span></div></div></div>
+    </div>`;
+}
+
+/* 2. Exame */
+function exame(){
+  const seen = st.prep;
+  return `
+    <h3 class="t">Exame de sangue</h3>
+    <p class="lead">Amanhã, quarta 18/11 · <span class="mono">07:30</span></p>
+    <div class="box pad" style="margin-top:8px;display:flex;gap:12px">
+      <span style="color:var(--accent)">${ic('pin')}</span>
+      <div><div style="font-size:16px;font-weight:600">Laboratório Central</div><div style="font-size:14px;color:var(--ink2)">Rua das Acácias, 214 · hemograma e glicemia</div></div>
+    </div>
+    <div class="sec">Preparo</div>
+    <div class="list">
+      <div class="row"><span style="color:var(--accent)">${ic('fork')}</span><div class="mid"><div class="ttl">Jejum de 8 horas</div><div class="sm">Última refeição hoje até <span class="mono">23:30</span>. Água pode.</div></div></div>
+      <div class="row"><span style="color:var(--warn)">${ic('pill')}</span><div class="mid"><div class="ttl">Não dar a Losartana de manhã</div><div class="sm">Só depois da coleta. Orientação do pedido médico, anotada por Marcelo.</div></div></div>
+      <div class="row"><span style="color:var(--accent)">${ic('file')}</span><div class="mid"><div class="ttl">Levar o pedido e um documento</div><div class="sm">O pedido está em Documentos.</div></div></div>
+    </div>
+    <div class="sec">Quem sabe do preparo</div>
+    <div class="list">
+      <div class="row" style="align-items:center"><span class="av m">R</span><div class="mid"><div class="ttl">Renata</div><div class="sm">Acompanha o exame</div></div>${seen?bd('ok','Viu às <span class="mono">14:41</span>'):bd('warn','Ainda não viu')}</div>
+      <div class="row" style="align-items:center"><span class="av m">M</span><div class="mid"><div class="ttl">Marcelo</div></div>${bd('ok','Viu às <span class="mono">13:02</span>')}</div>
+      <div class="row" style="align-items:center"><span class="av m n">C</span><div class="mid"><div class="ttl">Carolina</div><div class="sm">Só visualiza</div></div>${bd('mute','Sem alerta')}</div>
+    </div>
+    <p class="note">Lembretes automáticos: hoje às <span class="mono">18:00</span> e amanhã às <span class="mono">05:30</span>, com o preparo junto.</p>`;
+}
+
+/* 3. Remédio alterado */
+function alterado(){
+  const seen = st.seen;
+  return `
+    <div style="margin-top:6px">${bd('warn','Mudança de dose')}</div>
+    <h3 class="t" style="margin-top:10px">Losartana de Dona Lúcia mudou</h3>
+    <div class="box pad" style="margin-top:12px;display:flex;align-items:center;justify-content:space-around">
+      <div style="text-align:center"><div style="font-size:14px;color:var(--ink2)">Antes</div><div class="dose strike" style="font-size:26px;font-weight:600">50 mg</div></div>
+      <span style="color:var(--ink2)">${ic('swap')}</span>
+      <div style="text-align:center"><div style="font-size:14px;color:var(--ink2)">Agora</div><div class="dose" style="font-size:26px;font-weight:700;color:var(--accent)">25 mg</div></div>
+    </div>
+    <p class="lead" style="margin-top:10px"><span class="mono">08:00</span> e <span class="mono">20:00</span>, a partir de hoje, 17/11. Marcelo registrou às <span class="mono">12:48</span>, depois da consulta com Dra. Helena Prado.</p>
+    <div class="sec">O que já mudou no app</div>
+    <div class="list">
+      <div class="row"><span style="color:var(--ok)">${ic('check')}</span><div class="mid"><div class="ttl">Dose das <span class="mono">20:00</span> de hoje</div><div class="sm">Já aparece como 25 mg em Hoje.</div></div></div>
+      <div class="row"><span style="color:var(--ok)">${ic('check')}</span><div class="mid"><div class="ttl">Receita nova em Documentos</div><div class="sm">Foto enviada por Marcelo.</div></div></div>
+      <div class="row"><span style="color:var(--warn)">${ic('alert')}</span><div class="mid"><div class="ttl">Caixa de 50 mg em casa</div><div class="sm">Não usar mais. Comprar a de 25 mg.</div></div></div>
+    </div>
+    <div class="sec">Quem já viu</div>
+    <div class="list">
+      <div class="row" style="align-items:center"><span class="av m">M</span><div class="mid"><div class="ttl">Marcelo</div><div class="sm">Registrou a mudança</div></div>${bd('ok','Viu')}</div>
+      <div class="row" style="align-items:center"><span class="av m n">C</span><div class="mid"><div class="ttl">Carolina</div></div>${bd('ok','Viu às <span class="mono">13:05</span>')}</div>
+      <div class="row" style="align-items:center"><span class="av m">R</span><div class="mid"><div class="ttl">Você</div></div>${seen?bd('ok','Viu às <span class="mono">14:35</span>'):bd('warn','Ainda não viu')}</div>
+    </div>
+`;
+}
+
+/* 4. Lista para a consulta */
+function lista(){
+  const med=(n,d,h,who,tag,tk)=>`<div class="row"><div class="mid"><div class="ttl">${n} <span class="dose">${d}</span></div><div class="sm">${h} · ${who}</div>${tag?`<div style="margin-top:6px">${bd(tk,tag)}</div>`:''}</div></div>`;
+  const ex=(n,dt,who)=>`<div class="row"><span class="tm mono" style="width:50px;font-size:14px">${dt}</span><div class="mid"><div class="ttl">${n}</div><div class="sm">Pedido por ${who}</div></div></div>`;
+  return `
+    <h3 class="t">Lista para a consulta</h3>
+    <p class="lead">Lúcia Ferreira, 81 anos. Atualizada hoje às <span class="mono">14:32</span>.</p>
+    <div class="box bad pad" style="margin-top:8px;display:flex;gap:12px;align-items:center;color:var(--bad)">${ic('alert')}<div style="color:var(--ink);font-size:16px"><b>Alergia grave:</b> Dipirona</div></div>
+    <div class="sec">Remédios em uso</div>
+    <div class="list">
+      ${med('Losartana','25 mg','<span class="mono">08:00</span> e <span class="mono">20:00</span>','Dra. Helena · cardiologia','Mudou hoje','warn')}
+      ${med('Sinvastatina','20 mg','<span class="mono">22:00</span>','Dra. Helena · cardiologia','','')}
+      ${med('Metformina','850 mg','<span class="mono">14:00</span> e <span class="mono">21:00</span>','Dr. Rogério · endocrinologia','Igual desde 05/09','mute')}
+      ${med('Omeprazol','20 mg','<span class="mono">07:00</span> em jejum','Dr. Caio · gastroenterologia','','')}
+    </div>
+    <div class="sec">Exames recentes</div>
+    <div class="list">
+      ${ex('Hemograma completo','03/11','Dra. Helena')}
+      ${ex('Hemoglobina glicada','22/10','Dr. Rogério')}
+      ${ex('Ecocardiograma','15/09','Dra. Helena')}
+    </div>
+    <p class="note">Montada pela família a partir do que foi registrado. Não substitui a avaliação do médico.</p>`;
+}
+
+
+/* Nova receita */
+function receita(){
+  const T=['08:00','12:00','16:00','20:00'], D=['Dra. Helena','Dr. Rogério','Dr. Caio'];
+  return `
+    <h3 class="t">Nova receita</h3>
+    <p class="lead">Foi assim que Marcelo registrou a mudança, às <span class="mono">12:48</span>.</p>
+    <div class="box" style="margin-top:8px;height:104px;display:flex;align-items:center;gap:14px;padding:12px">
+      <div style="width:64px;height:80px;border:1px solid var(--line);border-radius:6px;background:#F5F4F1;padding:10px 8px;display:flex;flex-direction:column;gap:6px;flex:none">
+        <i style="height:3px;background:#D6D3CD;border-radius:2px"></i><i style="height:3px;background:#D6D3CD;border-radius:2px;width:70%"></i><i style="height:3px;background:#D6D3CD;border-radius:2px"></i><i style="height:3px;background:#D6D3CD;border-radius:2px;width:50%"></i>
+      </div>
+      <div><div style="font-size:16px;font-weight:600">Foto da receita anexada</div><div style="font-size:14px;color:var(--ink2)">Vai para Documentos junto com o remédio.</div></div>
+    </div>
+    <div class="sec">Remédio</div>
+    <div class="box pad" style="font-size:17px;font-weight:600">Losartana <span class="dose">25 mg</span></div>
+    <div class="sec">Horários</div>
+    <div class="chips">${T.map(t=>`<button class="chip mono" data-act="time" data-v="${t}" aria-pressed="${st.times.includes(t)}">${t}</button>`).join('')}</div>
+    <div class="sec">Quem prescreveu</div>
+    <div class="chips">${D.map(d=>`<button class="chip" data-act="doc" data-v="${d}" aria-pressed="${st.doc===d}">${d}</button>`).join('')}</div>
+    <p class="note">Validade sugerida: <span class="mono">17/05/2027</span>. Você pode mudar depois. Só o remédio e os horários são obrigatórios.</p>
+    ${st.saved?`<div class="box pad" style="margin-top:12px;border-color:var(--ok-line);background:var(--ok-bg);display:flex;gap:12px;color:var(--ok)">${ic('check')}<div style="color:var(--ink);font-size:15px;line-height:1.4"><b>Salvo.</b> Marcelo e Carolina foram avisados. A agenda já usa 25 mg nos horários <span class="mono">${st.times.join(' e ')}</span>.</div></div>`:''}`;
+}
+
+/* Documentos */
+function docs(){
+  const L=[
+   ['Receita','Losartana 25 mg','17/11','Dra. Helena','Marcelo',true],
+   ['Pedido','Pedido de exame de sangue','12/11','Dra. Helena','Renata',false],
+   ['Exame','Hemograma completo','03/11','Laboratório Central','Renata',false],
+   ['Exame','Hemoglobina glicada','22/10','Dr. Rogério','Marcelo',false],
+   ['Receita','Metformina 850 mg','05/09','Dr. Rogério','Renata',false],
+   ['Exame','Ecocardiograma','15/09','Clínica Vida','Renata',false]
+  ];
+  const F=['Todos','Receita','Exame','Pedido'];
+  const n=f=>f==='Todos'?L.length:L.filter(x=>x[0]===f).length;
+  const rows=L.filter(x=>st.filt==='Todos'||x[0]===st.filt);
+  return `
+    <h3 class="t">Documentos de Dona Lúcia</h3>
+    <p class="lead">Tudo num lugar só, em vez de e-mail, WhatsApp e papel.</p>
+    <div class="chips" style="margin-top:8px">${F.map(f=>`<button class="chip" data-act="filt" data-v="${f}" aria-pressed="${st.filt===f}">${f==='Todos'?'Todos':f+'s'} (${n(f)})</button>`).join('')}</div>
+    <div class="list" style="margin-top:12px">${rows.map(x=>`<div class="row"><span style="color:var(--accent)">${ic('file')}</span><div class="mid"><div class="ttl">${x[1]}</div><div class="sm"><span class="mono">${x[2]}</span> · ${x[3]} · enviado por ${x[4]}</div>${x[5]?`<div style="margin-top:6px">${bd('warn','Novo hoje')}</div>`:''}</div></div>`).join('')}</div>`;
+}
+
+/* 5. Família e acesso */
+function familia(){
+  const mem=(i,n,role,det,cls='')=>`<div class="row" style="align-items:center"><span class="av m ${cls}">${i}</span><div class="mid"><div class="ttl">${n}</div><div class="sm">${det}</div><div style="margin-top:6px">${role}</div></div></div>`;
+  const ev=(t,i,txt,flag)=>`<div class="row"><span class="tm mono" style="width:44px;font-size:14px">${t}</span><div class="mid"><div style="font-size:15px;line-height:1.4">${txt}</div></div>${flag||''}</div>`;
+  return `
+    <h3 class="t">Família Ferreira</h3>
+    <p class="lead">3 pessoas cuidam de Dona Lúcia.</p>
+    <div class="sec">Quem faz o quê</div>
+    <div class="list">
+      ${mem('R','Renata (você)',bd('ok','Cuidadora principal'),'Recebe todos os alertas')}
+      ${mem('M','Marcelo',bd('mute','Membro'),'Alertas de dose e consulta')}
+      ${mem('C','Carolina, neta',bd('mute','Só visualiza'),'Não recebe alertas','n')}
+    </div>
+    <div class="box pad" style="margin-top:10px;display:flex;gap:12px;align-items:flex-start">
+      <span style="color:var(--accent)">${ic('lock')}</span>
+      <div style="font-size:14px;line-height:1.45;color:var(--ink2)"><b style="color:var(--ink);font-size:15px">Só essas 3 pessoas veem a saúde de Dona Lúcia.</b><br>Médicos não têm acesso: quem decide enviar a lista é a família.</div>
+    </div>
+    <div class="sec">Atividade de hoje</div>
+    <div class="list">
+      ${ev('13:05','','Carolina viu a mudança da Losartana')}
+      ${ev('12:48','','Marcelo registrou a mudança da Losartana: 50 mg para 25 mg')}
+      ${ev('08:09','','Marcelo ia confirmar a Losartana das 08:00, mas Renata já tinha confirmado às 08:04. O app avisou antes.')}
+      ${ev('08:04','','Renata confirmou a Losartana das 08:00')}
+    </div>`;
+}
+
+const SCREENS_OLD = [
+  {tab:'Hoje', name:'Hoje', render:()=>frame('Hoje',hoje()),
+   inc:'“Cada um sabe uma parte e ninguém tem o quadro todo.” Uma dose foi dada duas vezes por duas pessoas diferentes, uma delas de madrugada.',
+   do:'Abre dizendo o que exige ação agora: a Metformina das 14:00 sem confirmação. Um toque confirma e a família é avisada.',
+   why:'Atrasos vêm primeiro porque o familiar abre o app no meio do dia, com pouco tempo, e precisa agir rápido. Cada dose mostra quem confirmou e quando, e o estado nunca depende só de cor: tem ponto e texto.'},
+  {tab:'Agenda', name:'Exame de amanhã', render:()=>frame('Agenda',exame(),st.prep?`<div class="btn done">${ic('check')}Você confirmou o preparo</div>`:`<button class="btn" data-act="prep">Entendi o preparo</button>`),
+   inc:'Um exame de urina foi recusado pelo laboratório por falta de preparo. Em outro, o jejum era desconhecido e o exame foi remarcado. Um remédio de pressão foi dado antes da coleta de sangue.',
+   do:'O preparo viaja junto com o lembrete: jejum, horário da última refeição e o que não dar de manhã. Mostra quem já viu.',
+   why:'O preparo fica na mesma tela do exame, e não numa nota solta, porque o erro acontece na véspera. A lista de quem viu mostra quem ainda precisa ser avisado, sem cobrar ninguém no grupo.'},
+  {tab:'Saúde', name:'Remédio alterado', render:()=>frame('Saúde',alterado(),st.seen?`<div class="btn done">${ic('check')}Você confirmou a mudança</div>`:`<button class="btn" data-act="seen">Entendi a mudança</button>`),
+   inc:'A dose mudou e um irmão esqueceu de avisar. A família seguiu com os comprimidos antigos por dois dias. Também já compraram 50 mg no lugar de 25 mg.',
+   do:'Quem registra a mudança avisa todos de uma vez. O app mostra antes e depois, o que já mudou na agenda e quem já viu.',
+   why:'Antes e depois lado a lado, com o valor antigo riscado, evitam a confusão entre as duas caixas. Esse aviso não entra no resumo das 19:00: é a mudança que mais faz mal se chegar tarde.'},
+  {tab:'Saúde', name:'Lista para a consulta', render:()=>frame('Saúde',lista(),st.shared?`<div class="btn done">${ic('check')}PDF gerado às <span class="mono">14:33</span>, 2 páginas</div>`:`<button class="btn" data-act="share">${ic('share')}Compartilhar em PDF</button>`),
+   inc:'O geriatra monta a lista de remédios durante a consulta, olhando as caixas. Pacientes tomam dois remédios com o mesmo princípio ativo, de especialistas diferentes, e repetem exames.',
+   do:'Gera uma lista com remédios, quem prescreveu cada um, o que mudou e quem pediu cada exame. Sai em PDF.',
+   why:'O prescritor aparece em cada linha porque é isso que o médico precisa para achar duplicidades. A alergia grave fica no topo, em vermelho, e a lista deixa claro que não substitui o médico.'},
+  {tab:'Família', name:'Família e acesso', render:()=>frame('Família',familia()),
+   inc:'“Eu me sinto no escuro metade do tempo”, disse um familiar que mora longe. O cuidador principal tentou planilha, aplicativo e agenda compartilhada, e nada durou.',
+   do:'Mostra quem cuida, quem recebe alertas e quem só visualiza. A atividade do dia deixa quem está longe acompanhar, e o app evita a dose repetida.',
+   why:'Papéis e privacidade ficam à vista porque são dados de saúde de uma pessoa querida. A atividade conta o dia em frases simples, inclusive o aviso que impediu uma dose duplicada.'}
+];
+
+
+const SCREENS = (()=>{
+  const o = SCREENS_OLD;
+  const docsS = {tab:'Saúde', name:'Documentos', render:()=>frame('Saúde',docs()),
+   inc:'O resultado do exame estava no e-mail de uma tia, a receita no WhatsApp e a data da consulta num calendário na geladeira que ninguém olhava.',
+   do:'Reúne receitas, pedidos e exames de cada pessoa cuidada, com data, médico ou laboratório e quem enviou. Filtra por tipo.',
+   why:'Cada linha diz quem enviou e quando porque a família divide a tarefa e precisa saber de quem cobrar. O que chegou hoje leva um selo, sem o familiar precisar rolar atrás.'};
+  const recS = {tab:'Saúde', name:'Nova receita', render:()=>frame('Saúde',receita(), st.saved?`<div class="btn done">${ic('check')}Receita salva</div>`:(st.times.length?`<button class="btn" data-act="save">Salvar e avisar a família</button>`:`<button class="btn" disabled>Escolha ao menos um horário</button>`)),
+   inc:'A dosagem mudou e um irmão esqueceu de avisar. A família seguiu com os comprimidos antigos por dois dias. Quem cuida diz que planilha e aplicativo não duraram porque dão trabalho demais.',
+   do:'Um fluxo só: foto da receita, remédio, horários e quem prescreveu. Ao salvar, a agenda muda e a família é avisada.',
+   why:'Só o remédio e os horários são obrigatórios, porque cadastro longo é o que faz o cuidador desistir. Horários em botões grandes evitam digitar com uma mão.'};
+  return [o[0], docsS, o[1], recS, o[2], o[3], o[4]];
+})();
+
+let cur = 0, all = false;
+const $ = s=>document.querySelector(s);
+
+function draw(){
+  const s = SCREENS[cur];
+  $('#steps').innerHTML = SCREENS.map((x,i)=>`<button role="tab" data-go="${i}" aria-current="${i===cur}">${i+1}. ${x.name}</button>`).join('');
+  $('#s-inc').textContent = s.inc; $('#s-do').textContent = s.do; $('#s-why').textContent = s.why;
+  $('#fit').innerHTML = s.render();
+  $('#gal').innerHTML = SCREENS.map(x=>`<div class="gcell">${x.render()}</div>`).join('');
+  $('#mode').textContent = all?'Voltar à demonstração':'Ver todas';
+  document.body.classList.toggle('all', all);
+  fit();
+}
+function fit(){
+  const v = document.querySelector('.view');
+  const k = Math.min(1,(v.clientHeight-48)/864,(v.clientWidth-48)/410);
+  const f = $('#fit'); f.style.transform = `scale(${k})`;
+  f.style.margin = `${-(864*(1-k))/2}px ${-(410*(1-k))/2}px`;
+}
+document.addEventListener('click',e=>{
+  const g = e.target.closest('[data-go]'); if(g){cur=+g.dataset.go;draw();return}
+  const a = e.target.closest('[data-act]');
+  if(a){ const k=a.dataset.act, v=a.dataset.v;
+    if(k==='time'){const i=st.times.indexOf(v); i<0?st.times.push(v):st.times.splice(i,1); st.times.sort(); st.saved=false;}
+    else if(k==='doc'){st.doc=v; st.saved=false}
+    else if(k==='filt'){st.filt=v}
+    else if(k==='save'){st.saved=true}
+    else {const m={confirm:'confirmed',prep:'prep',seen:'seen',share:'shared'}; st[m[k]]=true;}
+    draw(); }
+});
+$('#prev').onclick=()=>{cur=(cur+SCREENS.length-1)%SCREENS.length;draw()};
+$('#next').onclick=()=>{cur=(cur+1)%SCREENS.length;draw()};
+$('#mode').onclick=()=>{all=!all;draw()};
+addEventListener('keydown',e=>{ if(e.key==='ArrowRight')$('#next').click(); if(e.key==='ArrowLeft')$('#prev').click(); });
+addEventListener('resize',fit);
+const h = parseInt(location.hash.slice(1)); if(h>=1&&h<=7)cur=h-1; if(location.hash==='#todas')all=true;
+draw();
+</script>
+</body>
+</html>
