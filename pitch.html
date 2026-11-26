@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pitch EloSenior</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: painel lateral com a cena e o roteiro, área visual com painéis e telas de celular. Copia o visual do site de demonstração. */
+:root{
+  --bg:#FAF9F7; --surface:#FFFFFF; --canvas:#EFEDE8; --line:#E7E5E0; --line2:#DDDAD3;
+  --ink:#1C1917; --ink2:#57534E;
+  --accent:#0F766E; --accent-d:#0B5F58; --on-accent:#FFFFFF; --accent-soft:#E6F2F0;
+  --ok:#15803D; --ok-bg:#F0FDF4; --ok-line:#BBF7D0;
+  --warn:#B45309; --warn-bg:#FFFBEB; --warn-line:#FDE68A;
+  --bad:#B91C1C; --bad-bg:#FEF2F2; --bad-line:#FECACA;
+  --mute-bg:#F5F4F1; --av-n:#EDEAE4; --off:#D6D3CD; --phone:#292524;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --sans:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#161513; --surface:#1F1D1B; --canvas:#0F0E0D; --line:#34312D; --line2:#3F3B36;
+    --ink:#F2EFE9; --ink2:#B4AEA5;
+    --accent:#2DD4BF; --accent-d:#14B8A6; --on-accent:#042F2E; --accent-soft:#12302D;
+    --ok:#4ADE80; --ok-bg:#10281A; --ok-line:#1F5B35;
+    --warn:#FBBF24; --warn-bg:#2B2210; --warn-line:#5E4A14;
+    --bad:#F87171; --bad-bg:#2D1514; --bad-line:#6B2523;
+    --mute-bg:#2A2724; --av-n:#34312D; --off:#3B3834; --phone:#050505;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#161513; --surface:#1F1D1B; --canvas:#0F0E0D; --line:#34312D; --line2:#3F3B36;
+  --ink:#F2EFE9; --ink2:#B4AEA5;
+  --accent:#2DD4BF; --accent-d:#14B8A6; --on-accent:#042F2E; --accent-soft:#12302D;
+  --ok:#4ADE80; --ok-bg:#10281A; --ok-line:#1F5B35;
+  --warn:#FBBF24; --warn-bg:#2B2210; --warn-line:#5E4A14;
+  --bad:#F87171; --bad-bg:#2D1514; --bad-line:#6B2523;
+  --mute-bg:#2A2724; --av-n:#34312D; --off:#3B3834; --phone:#050505;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--sans);background:var(--canvas);color:var(--ink);-webkit-font-smoothing:antialiased;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* ---------- apresentação ---------- */
+.stage{display:grid;grid-template-columns:minmax(320px,400px) 1fr;height:100%}
+.side{padding:24px 28px;display:flex;flex-direction:column;gap:18px;overflow-y:auto;border-right:1px solid var(--line2);background:var(--bg);min-width:0}
+.brand{font-size:18px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.brand i{display:inline-block;width:22px;height:14px;position:relative}
+.brand i::before,.brand i::after{content:"";position:absolute;top:0;width:14px;height:14px;border-radius:50%;border:3px solid var(--accent)}
+.brand i::before{left:0}.brand i::after{left:8px;border-color:var(--warn)}
+.brand span{font-weight:500;color:var(--ink2)}
+.steps{display:flex;gap:6px;flex-wrap:wrap}
+.steps button{border:1px solid var(--line);background:var(--surface);border-radius:8px;min-height:44px;min-width:44px;padding:0 8px;font-size:15px;font-weight:600}
+.steps button[aria-current=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.scene .kick{margin:0 0 8px;font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2)}
+.scene h1{margin:0 0 14px;font-size:26px;line-height:1.2;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+.scene .line{margin:0;font-size:20px;line-height:1.4;font-weight:600;border-left:3px solid var(--accent);padding-left:14px;max-width:34ch}
+.roteiro{border:1px solid var(--warn-line);background:var(--warn-bg);border-radius:10px;padding:14px}
+.roteiro h2{margin:0 0 6px;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--warn)}
+.roteiro p{margin:0;font-size:15px;line-height:1.55}
+.nav{margin-top:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.nav button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-size:15px;font-weight:600}
+.nav .grow{flex:1}
+.nav .toggle{background:transparent}
+.hint{font-size:14px;color:var(--ink2)}
+.view{display:flex;align-items:center;justify-content:center;overflow:hidden;padding:24px;min-width:0}
+.fit{transform-origin:center center;flex:none}
+
+/* ---------- painéis de pitch ---------- */
+.panel{width:1100px;height:700px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:34px 44px;display:flex;flex-direction:column;gap:16px;overflow:hidden}
+.panel .kick{font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin:0}
+.panel h2{margin:0;font-size:36px;line-height:1.15;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+.panel .p{margin:0;font-size:23px;line-height:1.45;color:var(--ink2)}
+.panel.roomy{gap:24px}
+.panel.roomy h2{font-size:46px}
+.panel.roomy .pc{padding:26px 26px}
+.panel.roomy .pc p{font-size:20px}
+.panel.hero{justify-content:center;gap:30px}
+.panel.hero h2{font-size:58px}
+.panel.hero .p{font-size:30px;max-width:30ch}
+.meta{display:flex;align-items:center;gap:12px}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.cols3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}
+.cols2.split{grid-template-columns:1.25fr 1fr;align-items:center}
+.pc{border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:20px 22px;min-width:0}
+.pc h3{margin:0 0 6px;font-size:22px;font-weight:700}
+.pc p{margin:0;font-size:19px;line-height:1.45;color:var(--ink2)}
+.who{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.who .av.m{width:44px;height:44px;font-size:19px}
+.who b{font-size:22px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center}
+.bub{border-radius:16px;padding:18px 24px;font-size:24px;line-height:1.35;font-weight:600}
+.bub.dr{background:var(--mute-bg);border:1px solid var(--line);border-top-left-radius:4px}
+.bub.jo{background:var(--accent-soft);border:1px solid var(--accent);border-top-right-radius:4px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.bub small{display:block;font-size:14px;font-weight:600;color:var(--ink2);margin-bottom:4px}
+.note{font-size:14px;color:var(--ink2);line-height:1.45;margin:10px 2px 0}
+.panel .note{margin:0}
+.callout{border-left:4px solid var(--warn);background:var(--warn-bg);border-radius:0 12px 12px 0;padding:16px 22px;font-size:22px;line-height:1.4;font-weight:600}
+.colhead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.it{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 16px;margin-bottom:10px}
+.it .txt{font-size:18px;line-height:1.4;font-weight:600;display:block;margin-bottom:8px}
+.it .tags{display:flex;gap:6px;flex-wrap:wrap}
+.bars{display:flex;flex-direction:column;gap:12px}
+.bar-row{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center}
+.bar-row .yr{font-size:18px;font-weight:700}
+.trk{height:76px;background:var(--mute-bg);border-radius:10px;overflow:hidden}
+.fill{height:100%;display:flex;align-items:center;padding:0 18px;font-size:22px;font-weight:700;background:var(--line2);color:var(--ink);white-space:nowrap}
+.fill.acc{background:var(--accent);color:var(--on-accent)}
+.stat{display:flex;align-items:baseline;gap:18px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:20px 22px}
+.stat b{font-size:42px;letter-spacing:-.02em;color:var(--accent);flex:none;min-width:150px}
+.stat span{font-size:19px;line-height:1.35;color:var(--ink2)}
+.big{font-size:30px;line-height:1.25;font-weight:700;letter-spacing:-.01em}
+.cmp{width:100%;border-collapse:collapse;font-size:21px}
+.cmp td{padding:22px 14px;border-top:1px solid var(--line);vertical-align:top}
+.cmp td:first-child{font-weight:700;width:46%}
+.cmp td:last-child{color:var(--ink2)}
+.dif{display:flex;gap:12px;align-items:flex-start;padding:20px 0;border-top:1px solid var(--line);font-size:22px;line-height:1.35;font-weight:600}
+.dif:first-of-type{border-top:0}
+.dif .ic{color:var(--ok);margin-top:1px}
+.diag{width:100%;height:auto;display:block}
+.nd{fill:var(--surface);stroke:var(--line2);stroke-width:2}
+.nt{fill:var(--ink);font-weight:700;font-size:18px;font-family:var(--sans)}
+.ns{fill:var(--ink2);font-size:14px;font-family:var(--sans)}
+.cx{fill:var(--accent-soft);stroke:var(--accent);stroke-width:3}
+.cl{stroke:var(--line2);stroke-width:3;stroke-dasharray:7 6}
+.ck{display:flex;gap:10px;align-items:flex-start;font-size:20px;line-height:1.4;padding:13px 0;border-top:1px solid var(--line)}
+.ck:first-of-type{border-top:0}
+.ck .ic{color:var(--ok);width:20px;height:20px}
+.ck.todo .ic{color:var(--warn)}
+.ph{color:var(--warn);font-weight:700}
+.alloc{margin-bottom:22px}
+.alloc .row2{display:flex;justify-content:space-between;font-size:20px;font-weight:600;margin-bottom:8px}
+.alloc .trk{height:30px}
+.alloc .fill{padding:0}
+.closing{border-top:2px solid var(--accent);padding-top:14px;margin-top:auto}
+.closing .big{font-size:32px}
+.closing p{margin:6px 0 0;font-size:21px;color:var(--ink2)}
+
+/* ---------- celular ---------- */
+.phone{width:410px;height:864px;padding:10px;border-radius:44px;background:var(--phone)}
+.screen{width:390px;height:844px;border-radius:34px;background:var(--bg);overflow:hidden;display:flex;flex-direction:column;position:relative}
+.top{padding:18px 20px 10px;display:flex;align-items:center;gap:12px}
+.who2{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 10px 0 4px;border:1px solid var(--line);background:var(--surface);border-radius:999px;font-size:16px;font-weight:600}
+.av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:700;flex:none}
+.av.s{width:28px;height:28px;font-size:14px}.av.m{width:36px;height:36px;font-size:15px}
+.av.n{background:var(--av-n);color:var(--ink2)}
+.top .sp{flex:1}
+.ibtn{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--surface);display:flex;align-items:center;justify-content:center;position:relative}
+.ibtn i{position:absolute;top:9px;right:10px;width:9px;height:9px;border-radius:50%;background:var(--bad);border:2px solid var(--surface)}
+.fresh{padding:0 20px 8px;font-size:14px;color:var(--ink2);display:flex;align-items:center;gap:6px}
+.fresh b{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+.body{flex:1;min-height:0;overflow-y:auto;padding:4px 20px 16px}
+h3.t{margin:6px 0 2px;font-size:22px;font-weight:650;letter-spacing:-.015em;line-height:1.2}
+.lead{margin:0 0 6px;color:var(--ink2);font-size:15px;line-height:1.4}
+.sec{margin:16px 0 6px;font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2)}
+.box{border:1px solid var(--line);background:var(--surface);border-radius:10px}
+.box.warn{border-color:var(--warn-line);background:var(--warn-bg)}
+.box.bad{border-color:var(--bad-line);background:var(--bad-bg)}
+.pad{padding:14px}
+.list{border:1px solid var(--line);background:var(--surface);border-radius:10px}
+.row{display:flex;gap:12px;padding:11px 14px;align-items:flex-start}
+.row+.row{border-top:1px solid var(--line)}
+.row .tm{width:46px;flex:none;font-size:15px;color:var(--ink);padding-top:1px}
+.row .mid{flex:1;min-width:0}
+.row .ttl{font-size:16px;line-height:1.35;font-weight:600}
+.row .sm{font-size:14px;color:var(--ink2);line-height:1.4;margin-top:2px}
+.ic{flex:none;width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.bd{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid;white-space:nowrap}
+.bd::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.bd.ok{color:var(--ok);background:var(--ok-bg);border-color:var(--ok-line)}
+.bd.warn{color:var(--warn);background:var(--warn-bg);border-color:var(--warn-line)}
+.bd.bad{color:var(--bad);background:var(--bad-bg);border-color:var(--bad-line)}
+.bd.mute{color:var(--ink2);background:var(--mute-bg);border-color:var(--line)}
+.btn{width:100%;min-height:52px;border:0;border-radius:8px;background:var(--accent);color:var(--on-accent);font-size:17px;font-weight:650;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn:active{background:var(--accent-d)}
+.btn.done{background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok-line);cursor:default}
+.cta{padding:10px 20px 12px;background:var(--bg);border-top:1px solid var(--line)}
+.tabs{display:flex;border-top:1px solid var(--line);background:var(--surface);padding:6px 8px 10px}
+.tab{flex:1;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:14px;font-weight:600;color:var(--ink2);background:none;border:0}
+.tab[aria-current=page]{color:var(--accent)}
+.tab[aria-current=page] .ic{stroke-width:2.3}
+.strike{text-decoration:line-through;color:var(--ink2)}
+.dose{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.fade{animation:in .22s ease-out}
+@keyframes in{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.fade{animation:none}}
+@media (max-width:900px){
+  .stage{grid-template-columns:1fr;height:auto}
+  .side{border-right:0;border-bottom:1px solid var(--line2)}
+  .view{min-height:560px;padding:16px 0}
+  .fit{width:100%}
+  .panel{width:100%!important;height:auto!important;padding:22px}
+  .cols2,.cols3,.pair,.cols2.split{grid-template-columns:1fr}
+  .stat b{min-width:96px;font-size:28px}
+  .panel h2,.panel.hero h2{font-size:28px}
+  .panel.hero .p{font-size:20px}
+  .fit:has(.phone){width:auto}
+}
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <aside class="side">
+    <div class="brand"><i></i>EloSenior <span>pitch</span></div>
+    <div class="steps" id="steps" role="tablist" aria-label="Cenas do pitch"></div>
+    <div class="scene">
+      <p class="kick" id="k"></p>
+      <h1 id="t"></h1>
+      <p class="line" id="l"></p>
+    </div>
+    <div class="roteiro" id="r" hidden><h2>Roteiro desta cena</h2><p id="rt"></p></div>
+    <div class="nav">
+      <button id="prev" aria-label="Cena anterior">Anterior</button>
+      <button id="next" aria-label="Próxima cena">Próxima</button>
+      <span class="grow"></span>
+      <button id="rb" class="toggle" aria-pressed="false">Roteiro (N)</button>
+    </div>
+    <div class="hint">Setas trocam de cena. A tecla N mostra o roteiro. Os botões dentro do celular funcionam.</div>
+  </aside>
+  <main class="view">
+    <div class="fit" id="fit"></div>
+  </main>
+</div>
+
+<script>
+const IC = {
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  heart:'<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/><path d="M7 12h3l1.5-2.5 2 4 1.5-1.5H17"/>',
+  users:'<circle cx="9" cy="9" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9.5" r="2.4"/><path d="M17.5 14c2.4.2 3.9 1.9 3.9 4.2"/>',
+  bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/>',
+  down:'<path d="m6 9 6 6 6-6"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  pill:'<rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-35 12 12)"/><path d="m9.2 9.2 5.6 5.6"/>',
+  check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  alert:'<path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.5v.1"/>',
+  pulse:'<path d="M3 12h4l2.5-6 4 12 2.5-6H21"/>',
+  file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+  share:'<path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',
+  pin:'<path d="M12 21s-6.5-5.7-6.5-11a6.5 6.5 0 0 1 13 0c0 5.3-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+  fork:'<path d="M7 3v8a2 2 0 0 0 2 2v8M5 3v6M9 3v6M17 21V3c-2 1.5-3 4-3 7v3h3"/>'
+};
+const ic = (n,s=22)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+const bd = (k,t)=>`<span class="bd ${k}">${t}</span>`;
+const st = {confirmed:false, prep:false, seen:false, shared:false};
+
+function frame(tab, inner, cta=''){
+  const tabs=[['sun','Hoje'],['cal','Agenda'],['heart','Saúde'],['users','Família']];
+  return `<div class="phone"><div class="screen">
+    <div class="top">
+      <button class="who2" aria-label="Pessoa cuidada: Dona Lúcia"><span class="av s">L</span>Dona Lúcia ${ic('down',18)}</button>
+      <span class="sp"></span>
+      <button class="ibtn" aria-label="Notificações">${ic('bell')}<i></i></button>
+    </div>
+    <div class="fresh"><b></b>Atualizado há 2 min</div>
+    <div class="body fade">${inner}</div>
+    ${cta?`<div class="cta">${cta}</div>`:''}
+    <nav class="tabs" aria-label="Navegação principal">${tabs.map(([i,l])=>`<button class="tab" ${l===tab?'aria-current="page"':''}>${ic(i,24)}${l}</button>`).join('')}</nav>
+  </div></div>`;
+}
+
+/* ---------- cenas sem celular ---------- */
+function s1(){
+  return `<div class="panel roomy hero fade">
+    <div class="meta">${bd('warn','1h40')}<span class="kick">Casa do João · cena ilustrativa</span></div>
+    <h2>Dona Lúcia, 81 anos, diabética, passou mal de madrugada.</h2>
+    <p class="p">Estava dormindo na casa do João. Acordou com suor frio, tremor e confusão. A glicose caiu.</p>
+  </div>`;
+}
+function s2(){
+  const pair=(q,a,w)=>`<div class="pair"><div class="bub dr"><small>Médico de plantão</small>${q}</div><div class="bub jo"><div><small>João</small>${a}</div>${bd('mute',w)}</div></div>`;
+  return `<div class="panel roomy fade">
+    <div class="meta">${bd('bad','Pronto-socorro')}<span class="kick">Cena ilustrativa</span></div>
+    <h2>O médico pergunta. O João não sabe responder.</h2>
+    ${pair('Ela começou algum remédio novo?','Não sei.','A nova receita está com Marcelo')}
+    ${pair('Qual foi a última hemoglobina glicada?','Não sei.','Estava no celular da Renata')}
+    ${pair('O que o médico orientou na última consulta?','Não sei.','Estava num grupo de WhatsApp')}
+    <div class="callout" style="margin-top:auto">A informação existia. Só não estava num lugar que o João pudesse acessar facilmente.</div>
+  </div>`;
+}
+function s3(){
+  const it=(t,tags)=>`<div class="it"><span class="txt">${t}</span><span class="tags">${tags.map(([k,x])=>bd(k,x)).join('')}</span></div>`;
+  const T=['mute','Tempo'],D=['warn','Dinheiro'],R=['bad','Risco'];
+  return `<div class="panel fade">
+    <p class="kick">Não é só a Dona Lúcia</p>
+    <h2>Esse cenário aparece nas entrevistas e em muitas outras famílias.</h2>
+    <div class="cols2">
+      <div>
+        <div class="colhead">${bd('ok','Ouvimos nas entrevistas')}</div>
+        ${it('Dose dada duas vezes por pessoas diferentes',[R])}
+        ${it('Exame recusado por falta de preparo, e outro remarcado',[T,D])}
+        ${it('A dose mudou, ninguém avisou e compraram a caixa errada',[D,R])}
+        ${it('Geriatra monta a lista olhando as caixas. Exames se repetem',[T,D])}
+      </div>
+      <div>
+        <div class="colhead">${bd('warn','Outros cenários')}</div>
+        ${it('Remédio que acaba sem ninguém perceber',[R])}
+        ${it('Receita vencida na hora da consulta',[T])}
+        ${it('Gastos do cuidado sem controle entre irmãos',[D])}
+        ${it('Um só cuidador sobrecarregado',[R])}
+      </div>
+    </div>
+  </div>`;
+}
+function s4(){
+  return `<div class="panel fade">
+    <p class="kick">O Brasil está envelhecendo</p>
+    <h2>Mais idosos a cada ano. Mais famílias cuidando.</h2>
+    <div class="cols2" style="align-items:start">
+      <div>
+        <p class="kick" style="margin-bottom:10px">Pessoas com 60 anos ou mais</p>
+        <div class="bars">
+          <div class="bar-row"><span class="yr">2010</span><div class="trk"><div class="fill" style="width:64.1%">20,6 milhões</div></div></div>
+          <div class="bar-row"><span class="yr">2022</span><div class="trk"><div class="fill acc" style="width:100%">32,1 milhões</div></div></div>
+        </div>
+        <p class="note" style="margin-top:10px">10,8% da população em 2010 e 15,6% em 2022. Fonte: IBGE, Censo 2022.</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="stat"><b>+56%</b><span>mais idosos em 12 anos (Censo 2022)</span></div>
+        <div class="stat"><b>3,3 mi</b><span>idosos com limitação funcional nas atividades diárias (PNS 2019)</span></div>
+        <div class="stat"><b>28%</b><span>Projeção do IBGE para 2046: idosos devem representar cerca de 28% da população</span></div>
+      </div>
+    </div>
+    <div class="closing"><div class="big">Esse cenário só vai ficar mais comum.</div></div>
+  </div>`;
+}
+function s9(){
+  return `<div class="panel fade">
+    <p class="kick">Concorrentes e diferenciais</p>
+    <h2>Existem alternativas. Nosso foco é a família inteira.</h2>
+    <div class="cols2" style="align-items:start">
+      <div>
+        <div class="colhead">${bd('mute','Alternativas')}</div>
+        <table class="cmp">
+          <tr><td>WhatsApp e planilha</td><td>Grátis, mas a informação se perde</td></tr>
+          <tr><td>Apps de lembrete (ex.: Medisafe)</td><td>O foco é o paciente</td></tr>
+          <tr><td>Contratar cuidador (ex.: Sanii, Nonno)</td><td>Outro problema. Podem ser parceiros</td></tr>
+        </table>
+        <p class="note" style="margin-top:10px">Exemplos a confirmar antes de apresentar.</p>
+      </div>
+      <div>
+        <div class="colhead">${bd('ok','O que o EloSenior faz')}</div>
+        <div class="dif">${ic('check',20)}<span>Preparo do exame junto do lembrete</span></div>
+        <div class="dif">${ic('check',20)}<span>Mudança de dose avisa todos e mostra quem viu</span></div>
+        <div class="dif">${ic('check',20)}<span>Lista para o médico em PDF, com prescritor e alergia</span></div>
+        <div class="dif">${ic('check',20)}<span>Cadastro mínimo, feito para quem tem 50+</span></div>
+      </div>
+    </div>
+  </div>`;
+}
+function s10(){
+  return `<div class="panel fade">
+    <div class="meta">${bd('warn','Perspectiva')}<span class="kick">Parcerias e cuidado unificado</span></div>
+    <h2>Um só histórico do cuidado, para a família e para quem cuida do idoso.</h2>
+    <div class="cols2 split">
+      <svg class="diag" viewBox="0 0 600 420" role="img" aria-label="Diagrama: a família no centro, ligada a clínicas geriátricas, casas de repouso, médicos e laboratórios">
+        <line class="cl" x1="300" y1="210" x2="110" y2="62"/><line class="cl" x1="300" y1="210" x2="490" y2="62"/>
+        <line class="cl" x1="300" y1="210" x2="110" y2="358"/><line class="cl" x1="300" y1="210" x2="490" y2="358"/>
+        <circle class="cx" cx="300" cy="210" r="78"/>
+        <text class="nt" x="300" y="206" text-anchor="middle">Família</text>
+        <text class="ns" x="300" y="228" text-anchor="middle">João, Renata, Marcelo</text>
+        <rect class="nd" x="10" y="26" width="200" height="72" rx="14"/><text class="nt" x="110" y="58" text-anchor="middle">Clínicas geriátricas</text><text class="ns" x="110" y="80" text-anchor="middle">levam o app às famílias</text>
+        <rect class="nd" x="390" y="26" width="200" height="72" rx="14"/><text class="nt" x="490" y="58" text-anchor="middle">Casas de repouso</text><text class="ns" x="490" y="80" text-anchor="middle">o mesmo quadro para todos</text>
+        <rect class="nd" x="10" y="322" width="200" height="72" rx="14"/><text class="nt" x="110" y="354" text-anchor="middle">Médicos</text><text class="ns" x="110" y="376" text-anchor="middle">lista em PDF na consulta</text>
+        <rect class="nd" x="390" y="322" width="200" height="72" rx="14"/><text class="nt" x="490" y="354" text-anchor="middle">Laboratórios</text><text class="ns" x="490" y="376" text-anchor="middle">preparo do exame</text>
+      </svg>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="pc"><h3>Para a família</h3><p>Histórico, remédios e exames num só lugar. Menos tempo procurando e menos exames repetidos.</p></div>
+        <div class="pc"><h3>Para as instituições</h3><p>Famílias mais informadas e um parceiro que leva o app a quem já cuida do idoso.</p></div>
+        <div class="pc"><h3>Como ganhamos</h3><p>Assinatura familiar e parcerias com clínicas e casas de repouso.</p></div>
+      </div>
+    </div>
+  </div>`;
+}
+function s11(){
+  const ck=(t,todo)=>`<div class="ck ${todo?'todo':''}">${ic(todo?'clock':'check',20)}<span>${t}</span></div>`;
+  const al=(n,p)=>`<div class="alloc"><div class="row2"><span>${n}</span><span class="mono">${p}%</span></div><div class="trk"><div class="fill acc" style="width:${p}%"></div></div></div>`;
+  return `<div class="panel fade">
+    <p class="kick">O que temos e próximos passos</p>
+    <div class="cols3" style="align-items:start">
+      <div>
+        <div class="colhead">${bd('ok','Já temos')}</div>
+        ${ck('Entrevistas com famílias e médicos')}
+        ${ck('Protótipo navegável de 7 telas')}
+        ${ck('5 funcionalidades especificadas')}
+        ${ck('80 regras de negócio')}
+      </div>
+      <div>
+        <div class="colhead">${bd('warn','Próximos passos')}</div>
+        ${ck('Desenvolver o app',1)}
+        ${ck('Piloto com 4 famílias',1)}
+        ${ck('Validar métricas de sucesso',1)}
+        ${ck('Decidir assinaturas e parcerias',1)}
+      </div>
+      <div>
+        <div class="colhead">${bd('mute','Investimento nas áreas')}</div>
+        ${al('Tecnologia',45)}${al('Marketing',55)}
+      </div>
+    </div>
+    <div class="closing"><div class="big">Planejamento, segurança e cuidado para famílias em momentos que já são difíceis.</div><p>Menos tempo perdido. Menos dinheiro desperdiçado.</p></div>
+  </div>`;
+}
+
+/* ---------- cenas no celular ---------- */
+function lista(){
+  const med=(n,d,h,who,tag,tk)=>`<div class="row"><div class="mid"><div class="ttl">${n} <span class="dose">${d}</span></div><div class="sm">${h} · ${who}</div></div>${tag?bd(tk,tag):''}</div>`;
+  return `
+    <h3 class="t">Lista para a consulta</h3>
+    <p class="lead">Lúcia Ferreira, 81 anos. Atualizada hoje.</p>
+    <div class="box bad pad" style="margin-top:6px;display:flex;gap:12px;align-items:center;color:var(--bad)">${ic('alert')}<div style="color:var(--ink);font-size:16px"><b>Alergia grave:</b> Dipirona</div></div>
+    <div class="sec">Remédios em uso</div>
+    <div class="list">
+      ${med('Gliclazida','30 mg','<span class="mono">08:00</span>','Dr. Rogério · endocrino','Novo','warn')}
+      ${med('Metformina','850 mg','<span class="mono">14:00</span> e <span class="mono">21:00</span>','Dr. Rogério','','')}
+      ${med('Losartana','25 mg','<span class="mono">08:00</span> e <span class="mono">20:00</span>','Dra. Helena · cardio','','')}
+      ${med('Omeprazol','20 mg','<span class="mono">07:00</span> em jejum','Dr. Caio · gastro','','')}
+    </div>
+    <div class="sec">Último exame</div>
+    <div class="list"><div class="row"><span class="tm mono" style="width:50px;font-size:14px">22/10</span><div class="mid"><div class="ttl">Hemoglobina glicada <span class="dose">7,9%</span></div><div class="sm">Pedido por Dr. Rogério</div></div></div></div>`;
+}
+function novo(){
+  const seen = st.seen;
+  return `
+    <div style="margin-top:6px">${bd('warn','Remédio novo · há 7 dias')}</div>
+    <h3 class="t" style="margin-top:10px">Gliclazida entrou no tratamento</h3>
+    <div class="box pad" style="margin-top:12px;display:flex;align-items:center;justify-content:space-around">
+      <div style="text-align:center"><div style="font-size:14px;color:var(--ink2)">Dose</div><div class="dose" style="font-size:26px;font-weight:700;color:var(--accent)">30 mg</div></div>
+      <div style="text-align:center"><div style="font-size:14px;color:var(--ink2)">Horário</div><div class="dose" style="font-size:26px;font-weight:700">08:00</div></div>
+    </div>
+    <div class="sec">O que já mudou no app</div>
+    <div class="list">
+      <div class="row"><span style="color:var(--ok)">${ic('check')}</span><div class="mid"><div class="ttl">Receita em Documentos</div><div class="sm">Dr. Rogério · foto enviada por Marcelo.</div></div></div>
+      <div class="row"><span style="color:var(--warn)">${ic('alert')}</span><div class="mid"><div class="ttl">Tomar junto com a refeição</div><div class="sm">Orientação da receita, anotada por Marcelo.</div></div></div>
+    </div>
+    <div class="sec">Quem já viu</div>
+    <div class="list">
+      <div class="row" style="align-items:center"><span class="av m">M</span><div class="mid"><div class="ttl">Marcelo</div><div class="sm">Registrou o remédio</div></div>${bd('ok','Viu')}</div>
+      <div class="row" style="align-items:center"><span class="av m">R</span><div class="mid"><div class="ttl">Renata</div></div>${bd('ok','Viu há 6 dias')}</div>
+      <div class="row" style="align-items:center"><span class="av m n">J</span><div class="mid"><div class="ttl">João</div></div>${seen?bd('ok','Viu agora'):bd('warn','Ainda não viu')}</div>
+    </div>`;
+}
+function hoje(){
+  const late = !st.confirmed;
+  const attention = late ? `
+    <div class="box warn pad">
+      <div style="display:flex;gap:12px;align-items:flex-start">
+        <span style="color:var(--warn)">${ic('clock')}</span>
+        <div>
+          <div style="font-size:17px;font-weight:650;line-height:1.3">Dona Lúcia ainda não confirmou a Metformina das <span class="mono">14:00</span></div>
+          <div style="font-size:14px;color:var(--ink2);margin-top:3px">Passou 32 min. Ninguém da família confirmou.</div>
+        </div>
+      </div>
+      <button class="btn" data-act="confirm" style="margin-top:12px">Confirmar medicação</button>
+    </div>` : `
+    <div class="box pad" style="border-color:var(--ok-line);background:var(--ok-bg)">
+      <div style="display:flex;gap:12px;align-items:flex-start;color:var(--ok)">
+        ${ic('check')}
+        <div style="color:var(--ink)">
+          <div style="font-size:17px;font-weight:650;line-height:1.3">Metformina das <span class="mono">14:00</span> confirmada por você, às <span class="mono">14:33</span></div>
+          <div style="font-size:14px;color:var(--ink2);margin-top:3px">Marcelo e João foram avisados.</div>
+        </div>
+      </div>
+    </div>`;
+  return `
+    <h3 class="t">O que precisa de você agora</h3>
+    <p class="lead">Terça, 17/11 · <span class="mono">14:32</span></p>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px">
+      ${attention}
+    </div>
+    <div class="sec">Hoje</div>
+    <div class="list">
+      <div class="row"><span class="tm mono">08:04</span><div class="mid"><div class="ttl">Gliclazida <span class="dose">30 mg</span></div><div class="sm">Confirmado por Renata</div></div>${bd('ok','Tomado')}</div>
+      <div class="row"><span class="tm mono">14:00</span><div class="mid"><div class="ttl">Metformina <span class="dose">850 mg</span></div><div class="sm">${late?'Sem confirmação':'Confirmado por você'}</div></div>${late?bd('bad','Atrasado'):bd('ok','Tomado')}</div>
+      <div class="row"><span class="tm mono">20:00</span><div class="mid"><div class="ttl">Losartana <span class="dose">25 mg</span></div><div class="sm">Dra. Helena · cardiologia</div></div>${bd('mute','Pendente')}</div>
+    </div>
+    `;
+}
+function exame(){
+  const seen = st.prep;
+  return `
+    <h3 class="t">Exame de sangue</h3>
+    <p class="lead">Amanhã, quarta 18/11 · <span class="mono">07:30</span></p>
+    <div class="box pad" style="margin-top:8px;display:flex;gap:12px">
+      <span style="color:var(--accent)">${ic('pin')}</span>
+      <div><div style="font-size:16px;font-weight:600">Laboratório Central</div><div style="font-size:14px;color:var(--ink2)">Hemograma e glicemia</div></div>
+    </div>
+    <div class="sec">Preparo</div>
+    <div class="list">
+      <div class="row"><span style="color:var(--accent)">${ic('fork')}</span><div class="mid"><div class="ttl">Jejum de 8 horas</div><div class="sm">Última refeição hoje até <span class="mono">23:30</span>. Água pode.</div></div></div>
+      <div class="row"><span style="color:var(--warn)">${ic('pill')}</span><div class="mid"><div class="ttl">Não dar a Losartana de manhã</div><div class="sm">Só depois da coleta. Orientação do pedido médico, anotada por Marcelo.</div></div></div>
+    </div>
+    <div class="sec">Quem sabe do preparo</div>
+    <div class="list">
+      <div class="row" style="align-items:center"><span class="av m">R</span><div class="mid"><div class="ttl">Renata</div><div class="sm">Acompanha o exame</div></div>${seen?bd('ok','Viu às <span class="mono">14:41</span>'):bd('warn','Ainda não viu')}</div>
+      <div class="row" style="align-items:center"><span class="av m">M</span><div class="mid"><div class="ttl">Marcelo</div></div>${bd('ok','Viu às <span class="mono">13:02</span>')}</div>
+      <div class="row" style="align-items:center"><span class="av m n">J</span><div class="mid"><div class="ttl">João</div></div>${bd('ok','Viu às <span class="mono">13:20</span>')}</div>
+    </div>`;
+}
+
+/* ---------- roteiro ---------- */
+const SC = [
+ {t:'A noite em que Dona Lúcia passou mal', sec:'30 s', line:'Dona Lúcia passou mal de madrugada. Cada filho sabe uma parte.', render:s1,
+  r:'Imagine uma família com três filhos: Renata, Marcelo e João. Hoje a Dona Lúcia, 81 anos e diabética, dorme na casa do João. De madrugada ela acorda com suor frio, tremendo e confusa: a glicose caiu. O João leva a mãe ao pronto-socorro. Só que cada filho sabe uma parte: a Renata foi com ela ao endocrinologista, o Marcelo guarda as receitas. O João só estava com a mãe naquela noite. (Cena ilustrativa, não é orientação médica.)'},
+ {t:'No pronto-socorro', sec:'30 s', line:'O médico perguntou. O João não soube responder.', render:s2,
+  r:'No pronto-socorro, o médico pergunta: ela começou algum remédio novo? O João não sabe. Qual foi a última hemoglobina glicada? Não sabe. O que o médico orientou na última consulta? Também não sabe. A informação existia: a receita nova estava com o Marcelo, o exame no celular da Renata e a orientação num grupo de WhatsApp. Mas na hora que importava, ninguém tinha o quadro completo.'},
+ {t:'Não é só a Dona Lúcia', sec:'30 s', line:'Isso custa tempo, dinheiro e segurança às famílias.', render:s3,
+  r:'Isso não é um caso isolado. Nas entrevistas ouvimos: dose dada duas vezes por pessoas diferentes, exame recusado por falta de preparo, remédio que mudou sem ninguém avisar e a família comprando a caixa errada, geriatra montando a lista olhando as caixas. E há outros cenários que imaginamos: remédio acabando sem ninguém perceber, receita vencida, gastos sem controle e um cuidador sobrecarregado. Tudo isso custa tempo, dinheiro e segurança. [Diga quantas entrevistas fez e com quem.]'},
+ {t:'O Brasil está envelhecendo', sec:'25 s', line:'Esse cenário só vai ficar mais comum.', render:s4,
+  r:'E isso só tende a crescer. O Brasil tem 32,1 milhões de pessoas com 60 anos ou mais, 56% a mais que em 2010. São 3,3 milhões com limitação nas atividades do dia a dia. A projeção do IBGE para 2046 é de que os idosos representem cerca de 28% da população [confirme a fonte antes de apresentar]. Cada uma dessas pessoas tem uma família tentando organizar o cuidado.'},
+ {t:'Lista para a consulta', sec:'30 s', line:'Com o EloSenior, o João responde ao médico em segundos.', phone:1, render:()=>frame('Saúde',lista(),st.shared?`<div class="btn done">${ic('check')}PDF gerado, 2 páginas</div>`:`<button class="btn" data-act="share">${ic('share')}Compartilhar em PDF</button>`),
+  r:'O EloSenior é o lugar onde a família guarda o cuidado de quem ama. Voltando àquela noite: com o EloSenior, o João abre a lista para a consulta e responde ao médico. A alergia grave à dipirona está no topo, em vermelho. O remédio novo aparece com o médico que receitou. O último exame também. E se o médico quiser, o app gera um PDF. [Clique em Compartilhar em PDF.]'},
+ {t:'Remédio novo, todos avisados', sec:'20 s', line:'Todo remédio novo chega a toda a família.', phone:1, render:()=>frame('Saúde',novo(),st.seen?`<div class="btn done">${ic('check')}João viu o remédio novo</div>`:`<button class="btn" data-act="seen">Entendi o remédio novo</button>`),
+  r:'Quando um filho registra um remédio novo, a foto da receita vai junto e toda a família é avisada. O app mostra quem já viu e quem ainda não viu, sem ninguém precisar cobrar no grupo. [Clique no botão para o João ver.]'},
+ {t:'Hoje: quem deu, quando', sec:'20 s', line:'Cada dose mostra quem confirmou e quando.', phone:1, render:()=>frame('Hoje',hoje()),
+  r:'Na tela Hoje, a família vê o que exige ação agora. Cada dose mostra quem confirmou e quando, para ninguém precisar perguntar no grupo. [Clique em Confirmar medicação: a família é avisada.]'},
+ {t:'Exame com preparo', sec:'15 s', line:'O preparo viaja com o lembrete. Menos exame perdido.', phone:1, render:()=>frame('Agenda',exame(),st.prep?`<div class="btn done">${ic('check')}Você confirmou o preparo</div>`:`<button class="btn" data-act="prep">Entendi o preparo</button>`),
+  r:'Antes de um exame, o preparo vai junto com o lembrete: jejum, horário da última refeição e o que não dar de manhã. E mostra quem já viu. É menos exame perdido e menos tempo e dinheiro desperdiçados.'},
+ {t:'Diferenciais e concorrentes', sec:'30 s', line:'Existem alternativas. Nosso foco é a família inteira.', render:s9,
+  r:'Existem alternativas. O WhatsApp e a planilha são grátis, mas a informação se perde. Apps de lembrete, como o Medisafe, cuidam do paciente. Plataformas de contratação, como Sanii e Nonno, resolvem outro problema e podem ser parceiras. Nós focamos na família inteira: preparo no lembrete, aviso de mudança de dose, lista para o médico e cadastro mínimo, feito para quem tem mais de 50 anos. [Confirme os concorrentes antes de apresentar.]'},
+ {t:'A perspectiva: cuidado unificado', sec:'25 s', line:'Parcerias para unificar todo o cuidado do idoso.', render:s10,
+  r:'Onde queremos chegar: parcerias com clínicas geriátricas e casas de repouso, para unificar todo o cuidado do idoso. O histórico fica num só lugar, e família, médicos e instituição veem o mesmo quadro. Nossa receita vem da assinatura familiar e dessas parcerias.'},
+ {t:'O que temos e próximos passos', sec:'30 s', line:'Planejamento, segurança e cuidado em momentos difíceis.', render:s11,
+  r:'Hoje temos entrevistas com famílias e médicos, um protótipo navegável de 7 telas, 5 funcionalidades especificadas e 80 regras de negócio. Os próximos passos são desenvolver o app, fazer um piloto com 4 famílias, validar as métricas de sucesso e decidir sobre assinaturas e parcerias. O investimento seria dividido em 45% para tecnologia e 55% para marketing. Nosso objetivo é dar facilidade às famílias em momentos que já são difíceis: planejamento, segurança e cuidado.'}
+];
+
+let cur = 0;
+const $ = s=>document.querySelector(s);
+function draw(){
+  const s = SC[cur];
+  $('#steps').innerHTML = SC.map((x,i)=>`<button role="tab" data-go="${i}" aria-current="${i===cur}" aria-label="Cena ${i+1}: ${x.t}">${i+1}</button>`).join('');
+  $('#k').textContent = `Cena ${cur+1} de ${SC.length} · cerca de ${s.sec}`;
+  $('#t').textContent = s.t; $('#l').textContent = s.line; $('#rt').textContent = s.r;
+  $('#fit').innerHTML = s.render();
+  fit();
+}
+function fit(){
+  const v = $('.view'), f = $('#fit'), el = f.firstElementChild;
+  f.style.transform = 'none'; f.style.margin = '0';
+  if(!el) return;
+  if(innerWidth<=900 && el.classList.contains('panel')) return;
+  const w = el.offsetWidth, h = el.offsetHeight;
+  const k = Math.min(1,(v.clientHeight-48)/h,(v.clientWidth-32)/w);
+  f.style.transform = `scale(${k})`;
+  f.style.margin = `${-(h*(1-k))/2}px ${-(w*(1-k))/2}px`;
+}
+function toggleRoteiro(){
+  const r = $('#r'); r.hidden = !r.hidden;
+  $('#rb').setAttribute('aria-pressed', String(!r.hidden));
+}
+document.addEventListener('click',e=>{
+  const g = e.target.closest('[data-go]'); if(g){cur=+g.dataset.go;draw();return}
+  const a = e.target.closest('[data-act]');
+  if(a){ const m={confirm:'confirmed',prep:'prep',seen:'seen',share:'shared'}; st[m[a.dataset.act]]=true; draw(); }
+});
+$('#prev').onclick=()=>{cur=(cur+SC.length-1)%SC.length;draw()};
+$('#next').onclick=()=>{cur=(cur+1)%SC.length;draw()};
+$('#rb').onclick=toggleRoteiro;
+addEventListener('keydown',e=>{
+  if(e.target.closest && e.target.closest('input,textarea')) return;
+  if(e.key==='ArrowRight')$('#next').click();
+  if(e.key==='ArrowLeft')$('#prev').click();
+  if(e.key==='n'||e.key==='N')toggleRoteiro();
+});
+addEventListener('resize',fit);
+const h = parseInt(location.hash.slice(1)); if(h>=1&&h<=SC.length)cur=h-1;
+draw();
+</script>
+
+</body>
+</html>
