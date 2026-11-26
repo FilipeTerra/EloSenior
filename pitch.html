@@ -249,7 +249,7 @@ const IC = {
 };
 const ic = (n,s=22)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
 const bd = (k,t)=>`<span class="bd ${k}">${t}</span>`;
-const st = {confirmed:false, prep:false, seen:false, shared:false};
+const st = {confirmed:false, prep:false, spent:false, shared:false};
 
 function frame(tab, inner, cta=''){
   const tabs=[['sun','Hoje'],['cal','Agenda'],['heart','Saúde'],['users','Família']];
@@ -270,18 +270,18 @@ function frame(tab, inner, cta=''){
 function s1(){
   return `<div class="panel roomy hero fade">
     <div class="meta">${bd('warn','1h40')}<span class="kick">Casa do João · cena ilustrativa</span></div>
-    <h2>Dona Lúcia, 81 anos, diabética, passou mal de madrugada.</h2>
-    <p class="p">Estava dormindo na casa do João. Acordou com suor frio, tremor e confusão. A glicose caiu.</p>
+    <h2>Dona Lúcia, 81 anos, 3 filhos, diabética, passou mal de madrugada.</h2>
+    <p class="p">Estava dormindo na casa do João, um dos filhos. Acordou com suor frio, tremor e confusão. A glicose caiu.</p>
   </div>`;
 }
 function s2(){
   const pair=(q,a,w)=>`<div class="pair"><div class="bub dr"><small>Médico de plantão</small>${q}</div><div class="bub jo"><div><small>João</small>${a}</div>${bd('mute',w)}</div></div>`;
   return `<div class="panel roomy fade">
     <div class="meta">${bd('bad','Pronto-socorro')}<span class="kick">Cena ilustrativa</span></div>
-    <h2>O médico pergunta. O João não sabe responder.</h2>
+    <h2>O médico fez 3 perguntas. O João não soube responder.</h2>
     ${pair('Ela começou algum remédio novo?','Não sei.','A nova receita está com Marcelo')}
     ${pair('Qual foi a última hemoglobina glicada?','Não sei.','Estava no celular da Renata')}
-    ${pair('O que o médico orientou na última consulta?','Não sei.','Estava num grupo de WhatsApp')}
+    ${pair('O que o médico orientou na última consulta?','Não sei.','Informação perdida em grupo de WhatsApp')}
     <div class="callout" style="margin-top:auto">A informação existia. Só não estava num lugar que o João pudesse acessar facilmente.</div>
   </div>`;
 }
@@ -295,16 +295,17 @@ function s3(){
       <div>
         <div class="colhead">${bd('ok','Ouvimos nas entrevistas')}</div>
         ${it('Dose dada duas vezes por pessoas diferentes',[R])}
-        ${it('Exame recusado por falta de preparo, e outro remarcado',[T,D])}
+        ${it('Exame recusado por falta de preparo adequado',[T,D])}
         ${it('A dose mudou, ninguém avisou e compraram a caixa errada',[D,R])}
-        ${it('Geriatra monta a lista olhando as caixas. Exames se repetem',[T,D])}
+        ${it('Geriatra, sem saber, pede exame que outro médico já pediu',[T,D])}
       </div>
       <div>
         <div class="colhead">${bd('warn','Outros cenários')}</div>
         ${it('Remédio que acaba sem ninguém perceber',[R])}
         ${it('Receita vencida na hora da consulta',[T])}
-        ${it('Gastos do cuidado sem controle entre irmãos',[D])}
-        ${it('Um só cuidador sobrecarregado',[R])}
+        ${it('Gastos sem controle e divisão entre irmãos',[D])}
+        ${it('Um só cuidador sobrecarregado',[R, D, T])}
+        ${it('Esquecer de tomar remédio',[R])}
       </div>
     </div>
   </div>`;
@@ -389,8 +390,8 @@ function s11(){
         <div class="colhead">${bd('ok','Já temos')}</div>
         ${ck('Entrevistas com famílias e médicos')}
         ${ck('Protótipo navegável de 7 telas')}
-        ${ck('5 funcionalidades especificadas')}
-        ${ck('80 regras de negócio')}
+        ${ck('+5 funcionalidades criadas')}
+        ${ck('+80 regras de negócio')}
       </div>
       <div>
         <div class="colhead">${bd('warn','Próximos passos')}</div>
@@ -425,26 +426,35 @@ function lista(){
     <div class="sec">Último exame</div>
     <div class="list"><div class="row"><span class="tm mono" style="width:50px;font-size:14px">22/10</span><div class="mid"><div class="ttl">Hemoglobina glicada <span class="dose">7,9%</span></div><div class="sm">Pedido por Dr. Rogério</div></div></div></div>`;
 }
-function novo(){
-  const seen = st.seen;
+function despesas(){
+  const n = st.spent;
+  const brl = v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const cat = [['Farmácia',742+(n?62:0),100],['Consulta',600,70],['Transporte',300.5,45],['Fraldas e higiene',200,25]];
+  const total = cat.reduce((s,c)=>s+c[1],0);
+  const mix = p=>`color-mix(in srgb, var(--accent) ${p}%, var(--surface))`;
+  const lanc = (t,sub,v)=>`<div class="row" style="align-items:center"><div class="mid"><div class="ttl">${t}</div><div class="sm">${sub}</div></div><div class="dose" style="font-size:16px;font-weight:700">${brl(v)}</div></div>`;
   return `
-    <div style="margin-top:6px">${bd('warn','Remédio novo · há 7 dias')}</div>
-    <h3 class="t" style="margin-top:10px">Gliclazida entrou no tratamento</h3>
-    <div class="box pad" style="margin-top:12px;display:flex;align-items:center;justify-content:space-around">
-      <div style="text-align:center"><div style="font-size:14px;color:var(--ink2)">Dose</div><div class="dose" style="font-size:26px;font-weight:700;color:var(--accent)">30 mg</div></div>
-      <div style="text-align:center"><div style="font-size:14px;color:var(--ink2)">Horário</div><div class="dose" style="font-size:26px;font-weight:700">08:00</div></div>
+    <h3 class="t">Despesas</h3>
+    <p class="lead">Novembro de 2026</p>
+    <div class="box pad" style="margin-top:6px">
+      <div style="font-size:14px;color:var(--ink2)">Total do mês</div>
+      <div class="dose" style="font-size:30px;font-weight:700;line-height:1.15">${brl(total)}</div>
+      <div style="font-size:14px;font-weight:600;color:var(--warn)">${brl(total-1645)} a mais que em outubro</div>
+      <div style="display:flex;height:12px;margin-top:12px;border-radius:6px;overflow:hidden" role="img" aria-label="${cat.map(c=>c[0]+' '+Math.round(c[1]/total*100)+'%').join(', ')}">
+        ${cat.map(c=>`<div style="width:${c[1]/total*100}%;background:${mix(c[2])}"></div>`).join('')}
+      </div>
+      <div style="display:flex;flex-direction:column;gap:5px;margin-top:10px;font-size:14px">
+        ${cat.map(c=>`<div style="display:flex;align-items:center;gap:8px"><span style="width:12px;height:12px;border-radius:3px;background:${mix(c[2])};border:1px solid var(--line2)"></span><span style="flex:1">${c[0]}</span><b class="dose">${brl(c[1])}</b></div>`).join('')}
+      </div>
     </div>
-    <div class="sec">O que já mudou no app</div>
+    <div class="sec">Lançamentos recentes</div>
     <div class="list">
-      <div class="row"><span style="color:var(--ok)">${ic('check')}</span><div class="mid"><div class="ttl">Receita em Documentos</div><div class="sm">Dr. Rogério · foto enviada por Marcelo.</div></div></div>
-      <div class="row"><span style="color:var(--warn)">${ic('alert')}</span><div class="mid"><div class="ttl">Tomar junto com a refeição</div><div class="sm">Orientação da receita, anotada por Marcelo.</div></div></div>
+      ${n?lanc('Farmácia · Dona Lúcia','Hoje · pago por você · com comprovante',62):''}
+      ${lanc('Farmácia · Dona Lúcia','13/11 · pago por Marcelo · com comprovante',87.5)}
+      ${lanc('Consulta · Dona Lúcia','12/11 · pago pela própria Dona Lúcia',300)}
+      ${lanc('Transporte · Dona Lúcia','10/11 · pago por Renata',45)}
     </div>
-    <div class="sec">Quem já viu</div>
-    <div class="list">
-      <div class="row" style="align-items:center"><span class="av m">M</span><div class="mid"><div class="ttl">Marcelo</div><div class="sm">Registrou o remédio</div></div>${bd('ok','Viu')}</div>
-      <div class="row" style="align-items:center"><span class="av m">R</span><div class="mid"><div class="ttl">Renata</div></div>${bd('ok','Viu há 6 dias')}</div>
-      <div class="row" style="align-items:center"><span class="av m n">J</span><div class="mid"><div class="ttl">João</div></div>${seen?bd('ok','Viu agora'):bd('warn','Ainda não viu')}</div>
-    </div>`;
+    <p class="note">Aqui só registramos os gastos. O app não calcula quem deve a quem.</p>`;
 }
 function hoje(){
   const late = !st.confirmed;
@@ -516,11 +526,11 @@ const SC = [
   r:'E isso só tende a crescer. O Brasil tem 32,1 milhões de pessoas com 60 anos ou mais, 56% a mais que em 2010. São 3,3 milhões com limitação nas atividades do dia a dia. A projeção do IBGE para 2046 é de que os idosos representem cerca de 28% da população [confirme a fonte antes de apresentar]. Cada uma dessas pessoas tem uma família tentando organizar o cuidado.'},
  {t:'Lista para a consulta', sec:'30 s', line:'Com o EloSenior, o João responde ao médico em segundos.', phone:1, render:()=>frame('Saúde',lista(),st.shared?`<div class="btn done">${ic('check')}PDF gerado, 2 páginas</div>`:`<button class="btn" data-act="share">${ic('share')}Compartilhar em PDF</button>`),
   r:'O EloSenior é o lugar onde a família guarda o cuidado de quem ama. Voltando àquela noite: com o EloSenior, o João abre a lista para a consulta e responde ao médico. A alergia grave à dipirona está no topo, em vermelho. O remédio novo aparece com o médico que receitou. O último exame também. E se o médico quiser, o app gera um PDF. [Clique em Compartilhar em PDF.]'},
- {t:'Remédio novo, todos avisados', sec:'20 s', line:'Todo remédio novo chega a toda a família.', phone:1, render:()=>frame('Saúde',novo(),st.seen?`<div class="btn done">${ic('check')}João viu o remédio novo</div>`:`<button class="btn" data-act="seen">Entendi o remédio novo</button>`),
-  r:'Quando um filho registra um remédio novo, a foto da receita vai junto e toda a família é avisada. O app mostra quem já viu e quem ainda não viu, sem ninguém precisar cobrar no grupo. [Clique no botão para o João ver.]'},
+ {t:'Despesas: quem pagou o quê', sec:'20 s', line:'Os gastos do cuidado ficam num só lugar.', phone:1, render:()=>frame('Despesas',despesas(),st.spent?`<div class="btn done">${ic('check')}Despesa registrada</div>`:`<button class="btn" data-act="spend">Nova despesa</button>`),
+  r:'Os gastos do cuidado costumam ficar espalhados: o recibo da farmácia com um filho, a consulta paga por outro. Na tela de Despesas, qualquer um da família registra o gasto em segundos, diz quem pagou e anexa o comprovante. O app soma o mês, mostra para onde o dinheiro vai por categoria e compara com o mês anterior. Ele só registra: não calcula quem deve a quem. [Clique em Nova despesa para lançar uma compra de farmácia.]'},
  {t:'Hoje: quem deu, quando', sec:'20 s', line:'Cada dose mostra quem confirmou e quando.', phone:1, render:()=>frame('Hoje',hoje()),
   r:'Na tela Hoje, a família vê o que exige ação agora. Cada dose mostra quem confirmou e quando, para ninguém precisar perguntar no grupo. [Clique em Confirmar medicação: a família é avisada.]'},
- {t:'Exame com preparo', sec:'15 s', line:'O preparo viaja com o lembrete. Menos exame perdido.', phone:1, render:()=>frame('Agenda',exame(),st.prep?`<div class="btn done">${ic('check')}Você confirmou o preparo</div>`:`<button class="btn" data-act="prep">Entendi o preparo</button>`),
+ {t:'Agenda e preparação para os exames', sec:'15 s', line:'O preparo viaja com o lembrete. Menos exame perdido.', phone:1, render:()=>frame('Agenda',exame(),st.prep?`<div class="btn done">${ic('check')}Você confirmou o preparo</div>`:`<button class="btn" data-act="prep">Entendi o preparo</button>`),
   r:'Antes de um exame, o preparo vai junto com o lembrete: jejum, horário da última refeição e o que não dar de manhã. E mostra quem já viu. É menos exame perdido e menos tempo e dinheiro desperdiçados.'},
  {t:'Diferenciais e concorrentes', sec:'30 s', line:'Existem alternativas. Nosso foco é a família inteira.', render:s9,
   r:'Existem alternativas. O WhatsApp e a planilha são grátis, mas a informação se perde. Apps de lembrete, como o Medisafe, cuidam do paciente. Plataformas de contratação, como Sanii e Nonno, resolvem outro problema e podem ser parceiras. Nós focamos na família inteira: preparo no lembrete, aviso de mudança de dose, lista para o médico e cadastro mínimo, feito para quem tem mais de 50 anos. [Confirme os concorrentes antes de apresentar.]'},
@@ -557,7 +567,7 @@ function toggleRoteiro(){
 document.addEventListener('click',e=>{
   const g = e.target.closest('[data-go]'); if(g){cur=+g.dataset.go;draw();return}
   const a = e.target.closest('[data-act]');
-  if(a){ const m={confirm:'confirmed',prep:'prep',seen:'seen',share:'shared'}; st[m[a.dataset.act]]=true; draw(); }
+  if(a){ const m={confirm:'confirmed',prep:'prep',spend:'spent',share:'shared'}; st[m[a.dataset.act]]=true; draw(); }
 });
 $('#prev').onclick=()=>{cur=(cur+SC.length-1)%SC.length;draw()};
 $('#next').onclick=()=>{cur=(cur+1)%SC.length;draw()};
